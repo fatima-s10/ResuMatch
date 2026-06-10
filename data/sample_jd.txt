@@ -1,0 +1,51 @@
+Job Title: Junior Software Engineer – AI & Data
+
+Company: TechVenture Solutions
+Location: Lahore, Pakistan (On-site)
+
+About the Role:
+We are looking for a motivated Junior Software Engineer with a passion for Artificial Intelligence
+and Data Science to join our growing engineering team. You will work on building intelligent
+systems, developing data pipelines, and contributing to machine learning projects.
+
+Key Responsibilities:
+- Design and implement machine learning models for classification and regression tasks
+- Build and maintain data pipelines using Python and SQL
+- Collaborate with senior engineers on NLP and computer vision projects
+- Write clean, well-documented Python code following OOP principles
+- Participate in code reviews and agile sprint planning
+- Create data visualizations and reports using pandas, matplotlib, and seaborn
+- Assist in deploying models using Flask or FastAPI REST APIs
+- Work with Git for version control and collaborative development
+
+Required Skills & Qualifications:
+- Bachelor's degree in Computer Science, Software Engineering, or related field
+- Proficiency in Python programming language
+- Solid understanding of machine learning concepts: regression, classification, clustering
+- Experience with scikit-learn, pandas, and numpy
+- Familiarity with SQL and relational databases (MySQL or PostgreSQL)
+- Knowledge of data structures and algorithms
+- Understanding of OOP and software design patterns
+- Experience with Git and GitHub for version control
+- Strong problem solving and analytical thinking skills
+- Good communication and teamwork abilities
+
+Preferred / Nice-to-Have:
+- Exposure to deep learning frameworks (TensorFlow or PyTorch)
+- Experience with NLP techniques: tokenization, TF-IDF, word embeddings
+- Familiarity with Flask, FastAPI, or Django for web development
+- Knowledge of Docker and basic DevOps practices
+- Experience with data visualization tools (Tableau, Power BI)
+- Understanding of agile and scrum methodology
+- Any project or internship experience in AI or data science
+
+What We Offer:
+- Competitive salary and learning budget
+- Mentorship from senior engineers
+- Exposure to real-world AI projects
+- Collaborative and growth-oriented team culture
+
+To Apply:
+Submit your resume and a brief cover letter explaining your interest in AI and data science.
+Candidates with strong Python skills, machine learning knowledge, and a portfolio of projects
+will be prioritized.

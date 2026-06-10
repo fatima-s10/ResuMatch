@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResuMatch — AI Resume Screener</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="/static/js/docx.umd.js"></script>
+  <!-- Google Sign-In -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+<!-- ═══ AUTH MODAL ═══ -->
+<div class="modal-overlay hidden" id="auth-modal">
+  <div class="modal-card">
+    <button class="modal-close" id="auth-modal-close">✕</button>
+
+    <!-- Tabs -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-auth="login" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" data-auth="signup" onclick="switchAuthTab('signup')">Sign Up</button>
+    </div>
+
+    <!-- ══ LOGIN PANEL ══ -->
+    <div class="auth-panel active" id="auth-login">
+      <h2 class="auth-title">Welcome back</h2>
+      <p class="auth-sub">Sign in to access your history &amp; resume builder</p>
+
+      <!-- Google Sign-In Button (login) -->
+      <div class="google-btn-wrap">
+        <button class="google-manual-btn" id="google-login-btn">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/>
+            <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/>
+            <path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/>
+            <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/>
+          </svg>
+          Continue with Google
+        </button>
+      </div>
+
+      <div class="auth-divider"><span>or sign in with email</span></div>
+
+      <div class="auth-form">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="login-email" placeholder="you@example.com" class="form-input">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" class="form-input">
+        </div>
+        <div class="auth-error hidden" id="login-error"></div>
+        <button class="auth-submit-btn" id="login-btn">Sign In</button>
+      </div>
+
+      <div class="auth-footer-text">
+        No account? <button class="auth-link" onclick="switchAuthTab('signup')">Sign up free →</button>
+      </div>
+      <div class="guest-option">
+        <button class="guest-btn" id="continue-guest-btn">Continue as Guest</button>
+        <span class="guest-note">History won't be saved</span>
+      </div>
+    </div>
+
+    <!-- ══ SIGN UP PANEL ══ -->
+    <div class="auth-panel" id="auth-signup">
+      <h2 class="auth-title">Create account</h2>
+      <p class="auth-sub">Free forever · No credit card needed</p>
+
+      <!-- Google Sign-Up Button -->
+      <div class="google-btn-wrap">
+        <button class="google-manual-btn" id="google-signup-btn">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/>
+            <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/>
+            <path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/>
+            <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/>
+          </svg>
+          Sign up with Google
+        </button>
+      </div>
+
+      <div class="auth-divider"><span>or sign up with email</span></div>
+
+      <div class="auth-form">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="signup-name" placeholder="Full Name" class="form-input">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="signup-email" placeholder="you@example.com" class="form-input">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="signup-password" placeholder="Min 8 characters" class="form-input">
+        </div>
+        <div class="auth-error hidden" id="signup-error"></div>
+        <button class="auth-submit-btn" id="signup-btn">Create Account</button>
+      </div>
+
+      <div class="auth-footer-text">
+        Have an account? <button class="auth-link" onclick="switchAuthTab('login')">Sign in →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <img src="/static/img/logo.png" alt="ResuMatch" class="logo-img">
+    </a>
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-mode="candidate">
+        <span class="tab-icon">👤</span> Candidate
+      </button>
+      <button class="nav-tab" data-mode="recruiter">
+        <span class="tab-icon">🏢</span> Recruiter
+      </button>
+      <button class="nav-tab" data-mode="builder">
+        <span class="tab-icon">✍️</span> Resume Builder
+      </button>
+      <button class="nav-tab" data-mode="history" id="history-nav-btn">
+        <span class="tab-icon">📋</span> History
+      </button>
+    </div>
+    <!-- Auth Area -->
+    <div class="nav-auth" id="nav-auth-area">
+      <div id="nav-guest-btns">
+        <button class="nav-signin-btn" id="nav-signin-btn" onclick="openAuthModal('login')">Sign In</button>
+        <button class="nav-signup-btn" id="nav-signup-btn" onclick="openAuthModal('signup')">Sign Up</button>
+      </div>
+      <div id="nav-user-area" class="hidden">
+        <div class="nav-avatar" id="nav-avatar-wrap">
+          <div class="avatar-circle" id="nav-avatar">
+            <img id="nav-avatar-img" src="" alt="" style="display:none">
+            <span id="nav-avatar-initials"></span>
+          </div>
+          <div class="nav-user-dropdown">
+            <div class="dropdown-name" id="dropdown-name"></div>
+            <div class="dropdown-email" id="dropdown-email"></div>
+            <hr class="dropdown-divider">
+            <button class="dropdown-item" onclick="showMode('history')">📋 My History</button>
+            <button class="dropdown-item logout-item" id="logout-btn">🚪 Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="hero-orb orb-1"></div>
+    <div class="hero-orb orb-2"></div>
+    <div class="hero-grid"></div>
+  </div>
+  <div class="hero-inner">
+    <h1 class="hero-title">Match smarter.<br><span class="gradient-text">Hire better.</span></h1>
+    <p class="hero-sub">Resume scoring, keyword gap analysis, and ATS-optimized resume builder — all in one place.</p>
+    <div class="hero-cta-row">
+      <button class="hero-cta-primary" onclick="showMode('candidate')">Analyze My Resume</button>
+      <button class="hero-cta-secondary" onclick="showMode('builder')">✍️ Build ATS Resume</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MAIN APP ═══ -->
+<main class="app-main">
+
+  <!-- ══ CANDIDATE MODE ══ -->
+  <section class="mode-panel active" id="panel-candidate">
+    <div class="panel-header">
+      <div class="panel-title-group">
+        <span class="panel-icon">👤</span>
+        <div>
+          <h2>Candidate Mode</h2>
+          <p>Check your resume's ATS compatibility against a specific job posting.</p>
+        </div>
+      </div>
+    </div>
+    <div class="input-grid">
+      <div class="input-card">
+        <div class="input-card-header">
+          <div class="input-card-title"><div class="input-dot dot-teal"></div>Your Resume</div>
+          <div class="input-toggle">
+            <button class="toggle-btn active" data-target="cand-resume" data-type="file">Upload</button>
+            <button class="toggle-btn" data-target="cand-resume" data-type="text">Paste</button>
+          </div>
+        </div>
+        <div class="input-area" id="cand-resume-file-area">
+          <div class="dropzone" id="cand-resume-drop">
+            <div class="dz-icon">📄</div>
+            <div class="dz-label">Drop your resume here</div>
+            <div class="dz-sub">PDF, DOCX, or TXT</div>
+            <input type="file" id="cand-resume-file" accept=".pdf,.docx,.txt" hidden>
+            <button class="dz-btn" onclick="document.getElementById('cand-resume-file').click()">Browse File</button>
+          </div>
+          <div class="file-chip hidden" id="cand-resume-chip"></div>
+        </div>
+        <div class="input-area hidden" id="cand-resume-text-area">
+          <textarea class="input-textarea" id="cand-resume-text" placeholder="Paste your full resume here..."></textarea>
+        </div>
+      </div>
+      <div class="input-card">
+        <div class="input-card-header">
+          <div class="input-card-title"><div class="input-dot dot-violet"></div>Job Description</div>
+          <div class="input-toggle">
+            <button class="toggle-btn active" data-target="cand-jd" data-type="file">Upload</button>
+            <button class="toggle-btn" data-target="cand-jd" data-type="text">Paste</button>
+          </div>
+        </div>
+        <div class="input-area" id="cand-jd-file-area">
+          <div class="dropzone">
+            <div class="dz-icon">🎯</div>
+            <div class="dz-label">Drop the job description</div>
+            <div class="dz-sub">PDF, DOCX, or TXT</div>
+            <input type="file" id="cand-jd-file" accept=".pdf,.docx,.txt" hidden>
+            <button class="dz-btn" onclick="document.getElementById('cand-jd-file').click()">Browse File</button>
+          </div>
+          <div class="file-chip hidden" id="cand-jd-chip"></div>
+        </div>
+        <div class="input-area hidden" id="cand-jd-text-area">
+          <textarea class="input-textarea" id="cand-jd-text" placeholder="Paste the job description here..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:1rem">
+      <input type="text" id="cand-job-title" placeholder="Job title (optional, e.g. Software Engineer)" class="form-input slim-input">
+    </div>
+    <div class="analyze-bar">
+      <button class="analyze-btn" id="cand-analyze-btn">
+        <span class="btn-icon">🔍</span> Analyze My Resume <span class="btn-arrow">→</span>
+      </button>
+    </div>
+    <div class="results-section hidden" id="cand-results">
+      <div class="results-header">
+        <h3>ATS Compatibility Report</h3>
+        <div class="results-timestamp" id="cand-timestamp"></div>
+      </div>
+      <div class="score-row">
+        <div class="score-main-card">
+          <div class="score-ring-wrap">
+            <canvas id="scoreRing" width="180" height="180"></canvas>
+            <div class="score-ring-center">
+              <div class="score-number" id="score-display">0%</div>
+              <div class="score-label" id="score-label-display">—</div>
+            </div>
+          </div>
+          <div class="score-meta">
+            <div class="score-meta-row"><span class="score-meta-label">Keyword Match</span><span class="score-meta-val" id="kw-pct-display">—</span></div>
+            <div class="score-meta-row"><span class="score-meta-label">Keywords Found</span><span class="score-meta-val" id="kw-count-display">—</span></div>
+          </div>
+        </div>
+        <div class="donut-card">
+          <div class="chart-card-title">Keyword Breakdown</div>
+          <canvas id="donutChart" height="200"></canvas>
+          <div class="donut-legend" id="donut-legend"></div>
+        </div>
+        <div class="radar-card">
+          <div class="chart-card-title">Skill Coverage by Category</div>
+          <canvas id="radarChart" height="200"></canvas>
+        </div>
+      </div>
+      <div class="gap-section">
+        <div class="gap-col">
+          <div class="gap-header match"><span>✅</span> Matched Keywords</div>
+          <div class="badge-container" id="matched-badges"></div>
+        </div>
+        <div class="gap-col">
+          <div class="gap-header missing"><span>❌</span> Missing Keywords</div>
+          <div class="badge-container" id="missing-badges"></div>
+        </div>
+      </div>
+      <div class="extra-skills-section hidden" id="extra-section">
+        <div class="extra-header"><span>💡</span> Additional Skills in Your Resume<span class="extra-sub">Valuable for other roles</span></div>
+        <div class="badge-container" id="extra-badges"></div>
+      </div>
+      <div class="suggestions-section">
+        <div class="suggestions-title"><span>🚀</span> Personalized Improvement Suggestions</div>
+        <div id="suggestions-list"></div>
+      </div>
+
+      <!-- ══ IMPROVE RESUME BUTTON ══ -->
+      <div class="analyze-bar" style="margin-top:2rem">
+        <button class="analyze-btn improve-resume-btn" id="improve-resume-btn">
+          <span class="btn-icon">✨</span> Improve My Resume (ATS-Optimized) <span class="btn-arrow">→</span>
+        </button>
+      </div>
+
+      <!-- ══ IMPROVED RESUME OUTPUT ══ -->
+      <div class="improved-resume-section hidden" id="improved-resume-section">
+        <div class="improved-resume-header">
+          <div class="improved-resume-title">
+            <span>🎯</span> AI-Generated ATS-Optimized Resume
+          </div>
+          <div class="improved-resume-actions">
+            <button class="copy-resume-btn" onclick="copyImprovedResume()">📋 Copy</button>
+            <button class="download-resume-btn" onclick="downloadImprovedResume()">⬇️ Download .docx</button>
+          </div>
+        </div>
+        <div class="improved-resume-loading hidden" id="improved-resume-loading">
+          <div class="loading-spinner-sm"></div>
+          <span>Optimizing your resume<span class="loading-dots"></span></span>
+        </div>
+        <pre class="improved-resume-text" id="improved-resume-text"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ RECRUITER MODE ══ -->
+  <section class="mode-panel hidden" id="panel-recruiter">
+    <div class="panel-header">
+      <div class="panel-title-group">
+        <span class="panel-icon">🏢</span>
+        <div><h2>Recruiter Mode</h2><p>Rank multiple candidates by relevance to your job description.</p></div>
+      </div>
+    </div>
+    <div class="recruiter-grid">
+      <div class="input-card">
+        <div class="input-card-header">
+          <div class="input-card-title"><div class="input-dot dot-violet"></div>Job Description</div>
+          <div class="input-toggle">
+            <button class="toggle-btn active" data-target="rec-jd" data-type="file">Upload</button>
+            <button class="toggle-btn" data-target="rec-jd" data-type="text">Paste</button>
+          </div>
+        </div>
+        <div class="input-area" id="rec-jd-file-area">
+          <div class="dropzone">
+            <div class="dz-icon">📋</div>
+            <div class="dz-label">Drop the job description</div>
+            <div class="dz-sub">PDF, DOCX, or TXT</div>
+            <input type="file" id="rec-jd-file" accept=".pdf,.docx,.txt" hidden>
+            <button class="dz-btn" onclick="document.getElementById('rec-jd-file').click()">Browse File</button>
+          </div>
+          <div class="file-chip hidden" id="rec-jd-chip"></div>
+        </div>
+        <div class="input-area hidden" id="rec-jd-text-area">
+          <textarea class="input-textarea" id="rec-jd-text" placeholder="Paste the job description here..."></textarea>
+        </div>
+      </div>
+      <div class="input-card">
+        <div class="input-card-header">
+          <div class="input-card-title"><div class="input-dot dot-teal"></div>Candidate Resumes</div>
+          <span class="input-hint">Multiple files accepted</span>
+        </div>
+        <div class="input-area">
+          <div class="dropzone multi-drop" id="rec-resumes-drop">
+            <div class="dz-icon">📁</div>
+            <div class="dz-label">Drop candidate resumes here</div>
+            <div class="dz-sub">PDF, DOCX, or TXT · Multiple files OK</div>
+            <input type="file" id="rec-resumes-files" accept=".pdf,.docx,.txt" multiple hidden>
+            <button class="dz-btn" onclick="document.getElementById('rec-resumes-files').click()">Browse Files</button>
+          </div>
+          <div class="file-list" id="rec-file-list"></div>
+        </div>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:1rem">
+      <input type="text" id="rec-job-title" placeholder="Job title (optional)" class="form-input slim-input">
+    </div>
+    <div class="analyze-bar">
+      <button class="analyze-btn" id="rec-analyze-btn">
+        <span class="btn-icon">🚀</span> Analyze &amp; Rank Candidates <span class="btn-arrow">→</span>
+      </button>
+    </div>
+    <div class="results-section hidden" id="rec-results">
+      <div class="results-header">
+        <h3>Screening Results</h3>
+        <button class="export-btn" id="export-csv-btn">⬇️ Export CSV</button>
+      </div>
+      <div class="stats-row" id="rec-stats"></div>
+      <div class="bar-chart-card">
+        <div class="chart-card-title">Candidate Score Overview</div>
+        <canvas id="barChart" height="120"></canvas>
+      </div>
+      <div class="leaderboard" id="leaderboard"></div>
+    </div>
+  </section>
+
+  <!-- ══ RESUME BUILDER ══ -->
+  <section class="mode-panel hidden" id="panel-builder">
+    <div class="panel-header">
+      <div class="panel-title-group">
+        <span class="panel-icon">✍️</span>
+        <div>
+          <h2>ATS Resume Builder</h2>
+          <p>Fill in your details and instantly download an ATS-optimized resume.</p>
+        </div>
+      </div>
+    </div>
+    <div class="builder-layout">
+      <div class="builder-form-col">
+        <div class="builder-section">
+          <div class="builder-section-title">👤 Personal Information</div>
+           <div class="form-group" style="margin-bottom:1.25rem">
+            <label>Profile Photo <span style="font-weight:400;color:var(--text-3);font-size:0.78rem">(optional · JPG / PNG · max 5 MB)</span></label>
+            <div id="rb-photo-zone" style="
+              display:flex;align-items:center;gap:1rem;padding:0.85rem 1rem;
+              border:2px dashed var(--border,rgba(255,255,255,0.12));border-radius:12px;
+              cursor:pointer;transition:border-color 0.2s;background:var(--card-bg,#1a1a2e)">
+              <img id="rb-photo-preview" src="" alt="Preview"
+                style="width:64px;height:64px;border-radius:50%;object-fit:cover;
+                      border:2px solid var(--teal,#00d4aa);display:none">
+              <div id="rb-photo-placeholder" style="width:64px;height:64px;border-radius:50%;
+                background:rgba(79,70,229,0.15);display:flex;align-items:center;
+                justify-content:center;font-size:1.6rem;flex-shrink:0">👤</div>
+              <div style="flex:1">
+                <div style="font-size:0.85rem;font-weight:600;color:var(--text-1,#e2e8f0)">Click or drag to upload photo</div>
+                <div style="font-size:0.75rem;color:var(--text-3,#64748b);margin-top:2px">Recommended: square image, at least 200×200 px</div>
+              </div>
+              <button id="rb-photo-remove" style="
+                display:none;background:rgba(255,94,125,0.1);border:1px solid rgba(255,94,125,0.3);
+                color:#ff5e7d;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:0.75rem">
+                Remove
+              </button>
+            </div>
+            <input type="file" id="rb-photo-input" accept="image/*" style="display:none">
+          </div>
+
+
+<!--
+  ════════════════════════════════════════════════════
+  ALSO: Append main_patch.js at the bottom of <body>
+  AFTER the existing <script src="...main.js"> tag:
+  ════════════════════════════════════════════════════
+-->
+<!-- <script src="/static/js/main_patch.js"></script> -->
+          <div class="builder-grid-2">
+            <div class="form-group"><label>Full Name *</label><input type="text" id="rb-name" class="form-input" placeholder="Full Name"></div>
+            <div class="form-group"><label>Job Title / Role *</label><input type="text" id="rb-role" class="form-input" placeholder="e.g.Software Engineer"></div>
+            <div class="form-group"><label>Email *</label><input type="email" id="rb-email" class="form-input" placeholder="you@example.com"></div>
+            <div class="form-group"><label>Phone</label><input type="text" id="rb-phone" class="form-input" placeholder="+92 300 1234567"></div>
+            <div class="form-group"><label>Location</label><input type="text" id="rb-location" class="form-input" placeholder="Lahore, Pakistan"></div>
+            <div class="form-group"><label>LinkedIn / Portfolio</label><input type="text" id="rb-linkedin" class="form-input" placeholder="linkedin.com/in/you"></div>
+          </div>
+          <div class="form-group"><label>Professional Summary</label>
+            <textarea id="rb-summary" class="input-textarea short-ta" placeholder="Results-driven Computer Science student with experience in full-stack development..."></textarea>
+          </div>
+        </div>
+        <div class="builder-section">
+          <div class="builder-section-title">💼 Work Experience</div>
+          <div id="exp-list"></div>
+          <button class="add-item-btn" onclick="addExperience()">+ Add Experience</button>
+        </div>
+        <div class="builder-section">
+          <div class="builder-section-title">🎓 Education</div>
+          <div id="edu-list"></div>
+          <button class="add-item-btn" onclick="addEducation()">+ Add Education</button>
+        </div>
+        <div class="builder-section">
+          <div class="builder-section-title">🛠️ Skills</div>
+          <div class="form-group">
+            <label>Technical Skills <span class="field-hint">(comma separated)</span></label>
+            <textarea id="rb-tech-skills" class="input-textarea short-ta" placeholder="Python, Flask, React, PostgreSQL, spaCy, scikit-learn, Docker, Git"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Soft Skills <span class="field-hint">(comma separated)</span></label>
+            <input type="text" id="rb-soft-skills" class="form-input" placeholder="Leadership, Communication, Problem Solving, Teamwork">
+          </div>
+        </div>
+        <div class="builder-section">
+          <div class="builder-section-title">🚀 Projects</div>
+          <div id="proj-list"></div>
+          <button class="add-item-btn" onclick="addProject()">+ Add Project</button>
+        </div>
+        <div class="builder-section">
+          <div class="builder-section-title">🏆 Certifications &amp; Awards</div>
+          <div id="cert-list"></div>
+          <button class="add-item-btn" onclick="addCert()">+ Add Certification</button>
+        </div>
+        <div class="analyze-bar">
+          <button class="analyze-btn" id="generate-resume-btn">
+            <span class="btn-icon">⬇️</span> Generate &amp; Download Resume
+            <span style="font-size:0.72rem;opacity:0.7;margin-left:6px">PDF · DOCX · HTML</span>
+            <span class="btn-arrow">→</span>
+          </button>
+
+        </div>
+      </div>
+      <div class="builder-preview-col">
+        <div class="preview-sticky">
+          <div class="preview-header">
+            <span>Live Preview</span>
+            <div class="preview-format-toggle">
+              <button class="toggle-btn active" id="fmt-clean" onclick="setFormat('clean')">Clean</button>
+              <button class="toggle-btn" id="fmt-modern" onclick="setFormat('modern')">Modern</button>
+            </div>
+          </div>
+          <div class="resume-preview" id="resume-preview">
+            <div class="preview-placeholder">
+              <div style="font-size:3rem;margin-bottom:1rem">📄</div>
+              <div>Fill in the form to see your resume preview here</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ HISTORY ══ -->
+  <section class="mode-panel hidden" id="panel-history">
+    <div class="panel-header">
+      <div class="panel-title-group">
+        <span class="panel-icon">📋</span>
+        <div><h2>Analysis History</h2><p>Your past resume analyses, saved automatically when signed in.</p></div>
+      </div>
+    </div>
+    <div id="history-content">
+      <div class="history-login-prompt hidden" id="history-login-prompt"></div>
+      <div class="history-list" id="history-list">
+        <div style="text-align:center;padding:3rem 1rem;color:var(--text-3)">
+          <div style="font-size:2.5rem;margin-bottom:0.75rem">📋</div>
+          <div style="font-size:1rem;font-weight:600;margin-bottom:0.4rem">No history yet</div>
+          <div style="font-size:0.82rem">Run an analysis to see your results here.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══ LOADING OVERLAY ═══ -->
+<div class="loading-overlay hidden" id="loading-overlay">
+  <div class="loading-card">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Processing through NLP pipeline<span class="loading-dots"></span></div>
+    <div class="loading-sub">TF-IDF · Cosine Similarity · Keyword Analysis</div>
+  </div>
+</div>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <img src="/static/img/logo.png" alt="ResuMatch" class="footer-logo">
+    <div class="footer-meta">
+        <span>© 2026. All rights reserved.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/static/js/auth.js"></script>
+<script src="/static/js/main.js"></script>
+<script src="/static/js/main_patch.js"></script>
+<script src="/static/js/builder.js"></script>
+</body>
+</html>
